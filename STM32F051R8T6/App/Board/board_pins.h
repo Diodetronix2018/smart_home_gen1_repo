@@ -1,0 +1,48 @@
+/*
+ * board_pins.h
+ *
+ * Pin assignment for Modbus, relays, digital inputs and PWM outputs.
+ * Check every pin against the schematic before connecting loads.
+ * Already used elsewhere: PA9/PA10 (USART1, Modbus), PA15 (LED1), PC11 (LED2), PA13/PA14 (SWD).
+ */
+#ifndef BOARD_PINS_H_
+#define BOARD_PINS_H_
+
+#include "stm32f0xx_hal.h"
+
+/* Modbus uses USART1 (PA9 = TX, PA10 = RX), configured in CubeMX.
+   RS485 transceiver with a DE/RE pin: set BOARD_MODBUS_DIR_USED to 1 and enter the pin.
+   USB-TTL adapter, or RS485 module with automatic direction: leave it at 0. */
+#define BOARD_MODBUS_DIR_USED      0
+#define BOARD_MODBUS_DIR_PORT      GPIOA
+#define BOARD_MODBUS_DIR_PIN       GPIO_PIN_1      /* high = transmit */
+
+/* Relay outputs, high = ON. Coil address 0 is the first entry. */
+#define BOARD_RELAY_PIN_MAP \
+{ \
+	{GPIOB, GPIO_PIN_12}, \
+	{GPIOB, GPIO_PIN_13}, \
+	{GPIOB, GPIO_PIN_14}, \
+	{GPIOB, GPIO_PIN_15}, \
+}
+
+/* Digital inputs, high = 1. Discrete input address 0 is the first entry. */
+#define BOARD_INPUT_PULL           GPIO_PULLDOWN
+#define BOARD_INPUT_PIN_MAP \
+{ \
+	{GPIOC, GPIO_PIN_0}, \
+	{GPIOC, GPIO_PIN_1}, \
+	{GPIOC, GPIO_PIN_2}, \
+	{GPIOC, GPIO_PIN_3}, \
+}
+
+/* Dimming outputs: TIM3 CH1..CH4. Register address 0 is CH1. */
+#define BOARD_PWM_PIN_MAP \
+{ \
+	{GPIOA, GPIO_PIN_6}, \
+	{GPIOA, GPIO_PIN_7}, \
+	{GPIOB, GPIO_PIN_0}, \
+	{GPIOB, GPIO_PIN_1}, \
+}
+
+#endif /* BOARD_PINS_H_ */
