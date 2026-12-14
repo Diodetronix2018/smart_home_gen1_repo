@@ -8,6 +8,7 @@
 #include <string.h>
 #include "modbus.h"
 #include "modbus_port.h"
+#include "uart_wrapper.h"
 #include "app_io.h"
 
 /******************************************************************************
@@ -51,13 +52,6 @@ _Static_assert((MODBUS_RD_RESP_HEADER_LEN + (2U * BOARD_NUM_OF_PWM) + MODBUS_CRC
 /******************************************************************************
 * Typedefs
 *******************************************************************************/
-typedef struct
-{
-	uint16_t frame_len_u16;
-	uint8_t over_length_u8;
-	uint8_t data_buff[MODBUS_DATA_BUFF_SIZE];
-}MODBUS_QUEUE_ST;
-
 typedef struct
 {
 	uint8_t function_code;
@@ -129,13 +123,6 @@ static const MODBUS_FUNC_CODE_MAP_ST modbus_func_code_map[]=
 static FSM_RUNTIME_ST modbus_runtime_str[MAX_MODBUS_MAIN_ST];
 static rtn_main_and_sub_ST l_fsm_cur_states;    /* main and sub state to run */
 
-/* The receive interrupt fills slot l_rx_write_u8, the state machine works on slot l_rx_read_u8 */
-static MODBUS_QUEUE_ST modbus_job_queue[MODBUS_JOB_QUEUE_SIZE];
-static volatile uint8_t l_rx_write_u8;
-static uint8_t l_rx_read_u8;
-static volatile uint32_t l_last_rx_tick_u32;
-static uint32_t l_frame_gap_ms_u32;
-
 static MODBUS_QUEUE_ST *l_cur_frame;
 static uint8_t l_function_code;
 static const MODBUS_FUNC_CODE_MAP_ST *l_func_code_entry;
@@ -157,12 +144,12 @@ void modbus_init(void)
 		modbus_runtime_str[i].delay_timer_u16 = 0;
 	}
 
-	memset(modbus_job_queue, 0, sizeof(modbus_job_queue));
+	memset(g_modbus_job_queue, 0, sizeof(g_modbus_job_queue));
 	l_fsm_cur_states = FSM_PACK_ST(MODBUS_FRAME_CHECK_MST, FSM_ENTRY_ACTION_ST);
-	l_rx_write_u8 = 0;
-	l_rx_read_u8 = 0;
+	g_rx_write_u8 = 0;
+	g_rx_read_u8 = 0;
 	l_exception_code = MODBUS_NO_EXCEPTION;
-	l_frame_gap_ms_u32 = modbus_port_get_frame_gap_ms();
+	g_frame_gap_ms_u32 = modbus_port_get_frame_gap_ms();
 
 	modbus_port_init();      /* last: starts reception */
 }
@@ -170,43 +157,6 @@ void modbus_init(void)
 void modbus_time_task(void)
 {
 	l_fsm_cur_states = modbus_fsm_bundle[0].modbus_func[FSM_GET_SUB_ST(l_fsm_cur_states)][FSM_GET_MAIN_ST(l_fsm_cur_states)]();
-}
-
-void modbus_data_receive(uint8_t p_receive_byte)
-{
-	MODBUS_QUEUE_ST *fl_slot = &modbus_job_queue[l_rx_write_u8];
-
-	if (fl_slot->frame_len_u16 < MODBUS_DATA_BUFF_SIZE)
-	{
-		fl_slot->data_buff[fl_slot->frame_len_u16] = p_receive_byte;
-		fl_slot->frame_len_u16++;
-	}
-	else
-	{
-		fl_slot->over_length_u8 = TRUE;
-	}
-	l_last_rx_tick_u32 = modbus_port_get_tick_ms();
-}
-
-/* Closes the frame after the silent interval and gives the interrupt a new slot */
-void modbus_frame_gap_task(void)
-{
-	uint8_t fl_next;
-	uint32_t fl_irq_state = modbus_port_enter_critical();
-
-	if ((modbus_job_queue[l_rx_write_u8].frame_len_u16 > 0U) &&
-	    ((modbus_port_get_tick_ms() - l_last_rx_tick_u32) >= l_frame_gap_ms_u32))
-	{
-		fl_next = (uint8_t)((l_rx_write_u8 + 1U) % MODBUS_JOB_QUEUE_SIZE);
-		if (fl_next != l_rx_read_u8)
-		{
-			l_rx_write_u8 = fl_next;
-		}
-		/* else queue full: the new frame is dropped and its slot is reused */
-		modbus_job_queue[l_rx_write_u8].frame_len_u16 = 0;
-		modbus_job_queue[l_rx_write_u8].over_length_u8 = FALSE;
-	}
-	modbus_port_exit_critical(fl_irq_state);
 }
 
 /******************************************************************************
@@ -253,7 +203,7 @@ static rtn_main_and_sub_ST modbus_fail_with_exception(MODBUS_EXCEPTION_EN p_exce
 
 static void modbus_release_current_job(void)
 {
-	l_rx_read_u8 = (uint8_t)((l_rx_read_u8 + 1U) % MODBUS_JOB_QUEUE_SIZE);
+	g_rx_read_u8 = (uint8_t)((g_rx_read_u8 + 1U) % MODBUS_JOB_QUEUE_SIZE);
 	l_exception_code = MODBUS_NO_EXCEPTION;
 	l_job_id++;              /* a late answer to the old job is now ignored */
 }
@@ -263,12 +213,12 @@ static void modbus_release_current_job(void)
 *******************************************************************************/
 static rtn_main_and_sub_ST modbus_check_frame_fun(void)
 {
-	if (l_rx_read_u8 == l_rx_write_u8)
+	if (g_rx_read_u8 == g_rx_write_u8)
 	{
 		return (FSM_PACK_ST(FSM_GET_MAIN_ST(l_fsm_cur_states), FSM_ENTRY_ACTION_ST));
 	}
 
-	l_cur_frame = &modbus_job_queue[l_rx_read_u8];
+	l_cur_frame = &g_modbus_job_queue[g_rx_read_u8];
 	if ((l_cur_frame->frame_len_u16 < MODBUS_MIN_FRAME_LEN) || (l_cur_frame->over_length_u8 == TRUE))
 	{
 		return (FSM_PACK_ST(MODBUS_ERROR_HANDLING_MST, FSM_ENTRY_ACTION_ST));

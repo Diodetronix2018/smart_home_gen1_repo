@@ -3,7 +3,7 @@
 <title>Static Call Graph - [STM32F051R8T6\STM32F051R8T6.axf]</title></head>
 <body><HR>
 <H1>Static Call Graph for image STM32F051R8T6\STM32F051R8T6.axf</H1><HR>
-<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 6240002: Last Updated: Mon Dec 14 18:46:05 2026
+<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 6240002: Last Updated: Mon Dec 14 19:13:25 2026
 <BR><P>
 <H3>Maximum Stack Usage =        268 bytes + Unknown(Functions without stacksize, Cycles, Untraceable Function Pointers)</H3><H3>
 Call chain for Maximum Stack Depth:</H3>
@@ -361,26 +361,27 @@ Global Symbols
 
 <P><STRONG><a name="[ea]"></a>__rt_memcpy</STRONG> (Thumb, 0 bytes, Stack size 24 bytes, rt_memcpy.o(.text), UNUSED)
 
-<P><STRONG><a name="[65]"></a>_memset_w</STRONG> (Thumb, 26 bytes, Stack size 0 bytes, rt_memclr.o(.text), UNUSED)
+<P><STRONG><a name="[65]"></a>_memset_w</STRONG> (Thumb, 26 bytes, Stack size 0 bytes, rt_memclr.o(.text))
 <BR><BR>[Called By]<UL><LI><a href="#[67]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__rt_memclr_w
 <LI><a href="#[64]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;_memset
 </UL>
 
-<P><STRONG><a name="[64]"></a>_memset</STRONG> (Thumb, 30 bytes, Stack size 0 bytes, rt_memclr.o(.text), UNUSED)
+<P><STRONG><a name="[64]"></a>_memset</STRONG> (Thumb, 30 bytes, Stack size 0 bytes, rt_memclr.o(.text))
 <BR><BR>[Calls]<UL><LI><a href="#[65]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;_memset_w
 </UL>
 <BR>[Called By]<UL><LI><a href="#[66]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr
 </UL>
 
-<P><STRONG><a name="[66]"></a>__aeabi_memclr</STRONG> (Thumb, 4 bytes, Stack size 0 bytes, rt_memclr.o(.text), UNUSED)
+<P><STRONG><a name="[66]"></a>__aeabi_memclr</STRONG> (Thumb, 4 bytes, Stack size 0 bytes, rt_memclr.o(.text))
 <BR><BR>[Calls]<UL><LI><a href="#[64]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;_memset
+</UL>
+<BR>[Called By]<UL><LI><a href="#[b4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;modbus_init
 </UL>
 
 <P><STRONG><a name="[eb]"></a>__rt_memclr</STRONG> (Thumb, 0 bytes, Stack size 0 bytes, rt_memclr.o(.text), UNUSED)
 
 <P><STRONG><a name="[b2]"></a>__aeabi_memclr4</STRONG> (Thumb, 0 bytes, Stack size 0 bytes, rt_memclr.o(.text))
-<BR><BR>[Called By]<UL><LI><a href="#[b4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;modbus_init
-<LI><a href="#[5c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;main
+<BR><BR>[Called By]<UL><LI><a href="#[5c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;main
 </UL>
 
 <P><STRONG><a name="[ec]"></a>__aeabi_memclr8</STRONG> (Thumb, 0 bytes, Stack size 0 bytes, rt_memclr.o(.text), UNUSED)
@@ -748,8 +749,8 @@ Global Symbols
 <P><STRONG><a name="[96]"></a>HAL_UART_RxCpltCallback</STRONG> (Thumb, 40 bytes, Stack size 8 bytes, modbus_port.o(.text.HAL_UART_RxCpltCallback))
 <BR><BR>[Stack]<UL><LI>Max Depth = 48<LI>Call Chain = HAL_UART_RxCpltCallback &rArr; HAL_UART_Receive_IT &rArr; UART_Start_Receive_IT
 </UL>
-<BR>[Calls]<UL><LI><a href="#[89]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_Receive_IT
-<LI><a href="#[97]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;modbus_data_receive
+<BR>[Calls]<UL><LI><a href="#[97]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;modbus_data_receive
+<LI><a href="#[89]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_Receive_IT
 </UL>
 <BR>[Called By]<UL><LI><a href="#[29]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UART_RxISR_16BIT
 <LI><a href="#[28]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UART_RxISR_8BIT
@@ -1022,7 +1023,7 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[5b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__rt_entry_main
 </UL>
 
-<P><STRONG><a name="[97]"></a>modbus_data_receive</STRONG> (Thumb, 52 bytes, Stack size 8 bytes, modbus.o(.text.modbus_data_receive))
+<P><STRONG><a name="[97]"></a>modbus_data_receive</STRONG> (Thumb, 52 bytes, Stack size 8 bytes, uart_wrapper.o(.text.modbus_data_receive))
 <BR><BR>[Stack]<UL><LI>Max Depth = 16<LI>Call Chain = modbus_data_receive &rArr; modbus_port_get_tick_ms
 </UL>
 <BR>[Calls]<UL><LI><a href="#[b7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;modbus_port_get_tick_ms
@@ -1030,7 +1031,7 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[96]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_RxCpltCallback
 </UL>
 
-<P><STRONG><a name="[a0]"></a>modbus_frame_gap_task</STRONG> (Thumb, 88 bytes, Stack size 24 bytes, modbus.o(.text.modbus_frame_gap_task))
+<P><STRONG><a name="[a0]"></a>modbus_frame_gap_task</STRONG> (Thumb, 88 bytes, Stack size 24 bytes, uart_wrapper.o(.text.modbus_frame_gap_task))
 <BR><BR>[Stack]<UL><LI>Max Depth = 32<LI>Call Chain = modbus_frame_gap_task &rArr; modbus_port_get_tick_ms
 </UL>
 <BR>[Calls]<UL><LI><a href="#[bd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;modbus_port_exit_critical
@@ -1041,12 +1042,12 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[9f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;SCH_RR_Tasks
 </UL>
 
-<P><STRONG><a name="[b4]"></a>modbus_init</STRONG> (Thumb, 44 bytes, Stack size 16 bytes, modbus.o(.text.modbus_init))
+<P><STRONG><a name="[b4]"></a>modbus_init</STRONG> (Thumb, 48 bytes, Stack size 16 bytes, modbus.o(.text.modbus_init))
 <BR><BR>[Stack]<UL><LI>Max Depth = 64<LI>Call Chain = modbus_init &rArr; modbus_port_init &rArr; HAL_UART_Receive_IT &rArr; UART_Start_Receive_IT
 </UL>
 <BR>[Calls]<UL><LI><a href="#[bf]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;modbus_port_init
 <LI><a href="#[be]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;modbus_port_get_frame_gap_ms
-<LI><a href="#[b2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
+<LI><a href="#[66]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr
 </UL>
 <BR>[Called By]<UL><LI><a href="#[5c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;main
 </UL>
@@ -1138,7 +1139,7 @@ Global Symbols
 <H3>
 Local Symbols
 </H3>
-<P><STRONG><a name="[3f]"></a>modbus_check_frame_fun</STRONG> (Thumb, 52 bytes, Stack size 0 bytes, modbus.o(.text.modbus_check_frame_fun))
+<P><STRONG><a name="[3f]"></a>modbus_check_frame_fun</STRONG> (Thumb, 60 bytes, Stack size 0 bytes, modbus.o(.text.modbus_check_frame_fun))
 <BR>[Address Reference Count : 1]<UL><LI> modbus.o(.rodata.modbus_fsm_bundle)
 </UL>
 <P><STRONG><a name="[40]"></a>modbus_fc_extraction_fun</STRONG> (Thumb, 16 bytes, Stack size 0 bytes, modbus.o(.text.modbus_fc_extraction_fun))
@@ -1209,7 +1210,7 @@ Local Symbols
 </UL>
 <BR>[Address Reference Count : 1]<UL><LI> modbus.o(.rodata.modbus_fsm_bundle)
 </UL>
-<P><STRONG><a name="[49]"></a>modbus_validate_app_payload_fun</STRONG> (Thumb, 100 bytes, Stack size 8 bytes, modbus.o(.text.modbus_validate_app_payload_fun))
+<P><STRONG><a name="[49]"></a>modbus_validate_app_payload_fun</STRONG> (Thumb, 96 bytes, Stack size 8 bytes, modbus.o(.text.modbus_validate_app_payload_fun))
 <BR><BR>[Stack]<UL><LI>Max Depth = 8<LI>Call Chain = modbus_validate_app_payload_fun
 </UL>
 <BR>[Address Reference Count : 1]<UL><LI> modbus.o(.rodata.modbus_fsm_bundle)

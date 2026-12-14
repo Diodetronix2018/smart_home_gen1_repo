@@ -7,6 +7,7 @@
 #include <stdint.h>
 #include "main.h"
 #include "modbus.h"
+#include "uart_wrapper.h"
 #include "app_io.h"
 
 #define SCH_TIMER_TICK_MS    2

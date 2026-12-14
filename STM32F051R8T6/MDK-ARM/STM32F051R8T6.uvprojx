@@ -341,7 +341,7 @@
               <MiscControls></MiscControls>
               <Define>USE_HAL_DRIVER,STM32F051x8</Define>
               <Undefine></Undefine>
-              <IncludePath>../Core/Inc;../App/Scheduler;../App/Modbus;../App/App_IO;../App/Board;../App/Common;../Drivers/STM32F0xx_HAL_Driver/Inc;../Drivers/STM32F0xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32F0xx/Include;../Drivers/CMSIS/Include</IncludePath>
+              <IncludePath>../Core/Inc;../App/Scheduler;../App/Modbus;../App/UART;../App/App_IO;../App/Board;../App/Common;../Drivers/STM32F0xx_HAL_Driver/Inc;../Drivers/STM32F0xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32F0xx/Include;../Drivers/CMSIS/Include</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -454,6 +454,21 @@
               <FileName>modbus_port.h</FileName>
               <FileType>5</FileType>
               <FilePath>../App/Modbus/modbus_port.h</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>Application/UART</GroupName>
+          <Files>
+            <File>
+              <FileName>uart_wrapper.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../App/UART/uart_wrapper.c</FilePath>
+            </File>
+            <File>
+              <FileName>uart_wrapper.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>../App/UART/uart_wrapper.h</FilePath>
             </File>
           </Files>
         </Group>

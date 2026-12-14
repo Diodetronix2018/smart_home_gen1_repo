@@ -66,7 +66,5 @@ typedef struct
 *******************************************************************************/
 void modbus_init(void);
 void modbus_time_task(void);
-void modbus_frame_gap_task(void);
-void modbus_data_receive(uint8_t p_receive_byte);
 
 #endif /* MODBUS_H_ */

@@ -26,5 +26,6 @@ stm32f051r8t6/scheduler.o: ..\App\Scheduler\scheduler.c \
   ..\Drivers\STM32F0xx_HAL_Driver\Inc\stm32f0xx_hal_tim_ex.h \
   ..\Drivers\STM32F0xx_HAL_Driver\Inc\stm32f0xx_hal_uart.h \
   ..\Drivers\STM32F0xx_HAL_Driver\Inc\stm32f0xx_hal_uart_ex.h \
-  ..\App\Modbus\modbus.h ..\App\Common\fsm_def.h ..\App\App_IO\app_io.h \
+  ..\App\Modbus\modbus.h ..\App\Common\fsm_def.h \
+  ..\App\UART\uart_wrapper.h ..\App\App_IO\app_io.h \
   ..\App\Board\board_io.h

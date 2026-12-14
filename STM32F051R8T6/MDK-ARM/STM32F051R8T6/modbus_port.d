@@ -26,4 +26,5 @@ stm32f051r8t6/modbus_port.o: ..\App\Modbus\modbus_port.c \
   ..\Drivers\STM32F0xx_HAL_Driver\Inc\stm32f0xx_hal_uart.h \
   ..\Drivers\STM32F0xx_HAL_Driver\Inc\stm32f0xx_hal_uart_ex.h \
   ..\App\Board\board_pins.h ..\App\Common\fsm_def.h \
-  ..\App\Modbus\modbus.h ..\App\Modbus\modbus_port.h
+  ..\App\Modbus\modbus_port.h ..\App\UART\uart_wrapper.h \
+  ..\App\Modbus\modbus.h

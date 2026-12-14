@@ -7,8 +7,8 @@
 #include "main.h"
 #include "board_pins.h"
 #include "fsm_def.h"
-#include "modbus.h"
 #include "modbus_port.h"
+#include "uart_wrapper.h"
 
 /* Silence that ends a frame: 3.5 characters of 11 bits, or 1.75 ms above 19200 baud */
 #define FRAME_GAP_BIT_MS           38500U     /* 3.5 * 11 bits * 1000 ms */
