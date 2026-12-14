@@ -25,4 +25,5 @@ stm32f051r8t6/main.o: ..\Core\Src\main.c ..\Core\Inc\main.h \
   ..\Drivers\STM32F0xx_HAL_Driver\Inc\stm32f0xx_hal_tim_ex.h \
   ..\Drivers\STM32F0xx_HAL_Driver\Inc\stm32f0xx_hal_uart.h \
   ..\Drivers\STM32F0xx_HAL_Driver\Inc\stm32f0xx_hal_uart_ex.h \
-  ..\MDK-ARM\scheduler.h
+  ..\App\Scheduler\scheduler.h ..\App\App_IO\app_io.h \
+  ..\App\Common\fsm_def.h ..\App\Board\board_io.h ..\App\Modbus\modbus.h

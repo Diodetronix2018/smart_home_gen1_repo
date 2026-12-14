@@ -13,34 +13,31 @@ _Static_assert((BOARD_NUM_OF_RELAY <= 32U) && (BOARD_NUM_OF_INPUT <= 32U), "bit_
 * Local Functions
 *******************************************************************************/
 /** APP JOB CHECK **/
-static FSM_CHILD_ST_EN app_validate_job_fun(uint8_t p_main_state);
-static FSM_CHILD_ST_EN app_output_control_req_fun(uint8_t p_main_state);
-static FSM_CHILD_ST_EN app_input_read_req_fun(uint8_t p_main_state);
+static rtn_main_and_sub_ST app_validate_job_fun(void);
+static rtn_main_and_sub_ST app_output_control_req_fun(void);
+static rtn_main_and_sub_ST app_input_read_req_fun(void);
 /** EXTRACT CONTROL OUTPUT DATA **/
-static FSM_CHILD_ST_EN app_control_single_relay_fun(uint8_t p_main_state);
-static FSM_CHILD_ST_EN app_control_multi_relay_fun(uint8_t p_main_state);
-static FSM_CHILD_ST_EN app_control_single_pwm_fun(uint8_t p_main_state);
-static FSM_CHILD_ST_EN app_control_multi_pwm_fun(uint8_t p_main_state);
+static rtn_main_and_sub_ST app_control_single_relay_fun(void);
+static rtn_main_and_sub_ST app_control_multi_relay_fun(void);
+static rtn_main_and_sub_ST app_control_single_pwm_fun(void);
+static rtn_main_and_sub_ST app_control_multi_pwm_fun(void);
 /** EXTRACT READ INPUT DATA **/
-static FSM_CHILD_ST_EN app_single_input_read_fun(uint8_t p_main_state);
-static FSM_CHILD_ST_EN app_multi_input_read_fun(uint8_t p_main_state);
-static FSM_CHILD_ST_EN app_single_pwm_read_fun(uint8_t p_main_state);
-static FSM_CHILD_ST_EN app_multi_pwm_read_fun(uint8_t p_main_state);
+static rtn_main_and_sub_ST app_single_input_read_fun(void);
+static rtn_main_and_sub_ST app_multi_input_read_fun(void);
+static rtn_main_and_sub_ST app_single_pwm_read_fun(void);
+static rtn_main_and_sub_ST app_multi_pwm_read_fun(void);
 /** CONTROL NORMAL / DIMMING OUTPUT **/
-static FSM_CHILD_ST_EN app_gpio_set_fun(uint8_t p_main_state);
-static FSM_CHILD_ST_EN app_gpio_clear_fun(uint8_t p_main_state);
-static FSM_CHILD_ST_EN app_pwm_set_fun(uint8_t p_main_state);
-static FSM_CHILD_ST_EN app_pwm_clear_fun(uint8_t p_main_state);
+static rtn_main_and_sub_ST app_gpio_set_fun(void);
+static rtn_main_and_sub_ST app_gpio_clear_fun(void);
+static rtn_main_and_sub_ST app_pwm_set_fun(void);
+static rtn_main_and_sub_ST app_pwm_clear_fun(void);
 /** READ NORMAL / DIMMING INPUT **/
-static FSM_CHILD_ST_EN app_gpio_status_read_fun(uint8_t p_main_state);
-static FSM_CHILD_ST_EN app_pwm_status_read_fun(uint8_t p_main_state);
+static rtn_main_and_sub_ST app_gpio_status_read_fun(void);
+static rtn_main_and_sub_ST app_pwm_status_read_fun(void);
 /** JOB COMPLETE ACTION / ERROR HANDLING **/
-static FSM_CHILD_ST_EN app_callback_notify_fun(uint8_t p_main_state);
-static FSM_CHILD_ST_EN app_clear_current_job_fun(uint8_t p_main_state);
-static FSM_CHILD_ST_EN app_discard_job_fun(uint8_t p_main_state);
-/** Common transition rows **/
-static FSM_CHILD_ST_EN app_next_state_pass_fun(uint8_t p_main_state);
-static FSM_CHILD_ST_EN app_next_state_fail_fun(uint8_t p_main_state);
+static rtn_main_and_sub_ST app_callback_notify_fun(void);
+static rtn_main_and_sub_ST app_clear_current_job_fun(void);
+static rtn_main_and_sub_ST app_discard_job_fun(void);
 
 /******************************************************************************
 * APPLICATION LAYER FSM TABLE
@@ -48,21 +45,19 @@ static FSM_CHILD_ST_EN app_next_state_fail_fun(uint8_t p_main_state);
 static const APP_IO_FSM_STR app_io_fsm_bundle[]=
 {
 	{{
-		/*                     APP JOB CHECK                EXTRACT CONTROL OUTPUT DATA   EXTRACT READ INPUT DATA     CONTROL NORMAL OUTPUT     CONTROL DIMMING OUTPUT    READ NORMAL INPUT          READ DIMMING INPUT        JOB COMPLETE ACTION         ERROR HANDLING */
-		/* ENTRY ACTION   */ { app_validate_job_fun,        app_control_single_relay_fun, app_single_input_read_fun,  app_gpio_set_fun,         app_pwm_set_fun,          app_gpio_status_read_fun,  app_pwm_status_read_fun,  app_callback_notify_fun,    app_discard_job_fun     },
-		/* ACTION 1       */ { app_output_control_req_fun,  app_control_multi_relay_fun,  app_multi_input_read_fun,   app_gpio_clear_fun,       app_pwm_clear_fun,        NULL,                      NULL,                     app_clear_current_job_fun,  NULL                    },
-		/* ACTION 2       */ { app_input_read_req_fun,      app_control_single_pwm_fun,   app_single_pwm_read_fun,    NULL,                     NULL,                     NULL,                      NULL,                     NULL,                       NULL                    },
-		/* ACTION 3       */ { NULL,                        app_control_multi_pwm_fun,    app_multi_pwm_read_fun,     NULL,                     NULL,                     NULL,                      NULL,                     NULL,                       NULL                    },
-		/* ACTION 4       */ { NULL,                        NULL,                         NULL,                       NULL,                     NULL,                     NULL,                      NULL,                     NULL,                       NULL                    },
-		/* NEXT ST PASS   */ { app_next_state_pass_fun,     app_next_state_pass_fun,      app_next_state_pass_fun,    app_next_state_pass_fun,  app_next_state_pass_fun,  app_next_state_pass_fun,   app_next_state_pass_fun,  app_next_state_pass_fun,    app_next_state_pass_fun },
-		/* NEXT ST FAIL   */ { app_next_state_fail_fun,     app_next_state_fail_fun,      app_next_state_fail_fun,    app_next_state_fail_fun,  app_next_state_fail_fun,  app_next_state_fail_fun,   app_next_state_fail_fun,  app_next_state_fail_fun,    NULL                    },
+		/*                       APP JOB CHECK                EXTRACT CONTROL OUTPUT DATA    EXTRACT READ INPUT DATA     CONTROL NORMAL OUTPUT       CONTROL DIMMING OUTPUT      READ NORMAL INPUT           READ DIMMING INPUT          JOB COMPLETE ACTION         ERROR HANDLING */
+		/* ENTRY ACTION      */ { app_validate_job_fun,        app_control_single_relay_fun,  app_single_input_read_fun,  app_gpio_set_fun,           app_pwm_set_fun,            app_gpio_status_read_fun,   app_pwm_status_read_fun,    app_callback_notify_fun,    app_discard_job_fun       },
+		/* ACTION 1          */ { app_output_control_req_fun,  app_control_multi_relay_fun,   app_multi_input_read_fun,   app_gpio_clear_fun,         app_pwm_clear_fun,          NULL,                       NULL,                       app_clear_current_job_fun,  NULL                      },
+		/* ACTION 2          */ { app_input_read_req_fun,      app_control_single_pwm_fun,    app_single_pwm_read_fun,    NULL,                       NULL,                       NULL,                       NULL,                       NULL,                       NULL                      },
+		/* ACTION 3          */ { NULL,                        app_control_multi_pwm_fun,     app_multi_pwm_read_fun,     NULL,                       NULL,                       NULL,                       NULL,                       NULL,                       NULL                      },
+		/* ACTION 4          */ { NULL,                        NULL,                          NULL,                       NULL,                       NULL,                       NULL,                       NULL,                       NULL,                       NULL                      },
 	}}
 };
 
 /******************************************************************************
 * Module Variable Definitions
 *******************************************************************************/
-static FSM_RUNTIME_ST app_io_runtime_str[MAX_APP_IO_MAIN_ST];
+static rtn_main_and_sub_ST l_fsm_cur_states;    /* main and sub state to run */
 static APP_IO_JOB_ST app_io_job_queue_str[APP_IO_JOB_QUEUE_SIZE];
 static uint8_t l_job_wr_index;
 static uint8_t l_job_rd_index;
@@ -81,14 +76,7 @@ static uint16_t l_pwm_setpoint[BOARD_NUM_OF_PWM];
 *******************************************************************************/
 void app_io_init(void)
 {
-	uint8_t i;
-
-	for (i = 0; i < (uint8_t)MAX_APP_IO_MAIN_ST; i++)
-	{
-		app_io_runtime_str[i].cur_fsm_state = FSM_IDLE_ST;
-	}
-	app_io_runtime_str[APP_IO_JOB_CHECK_MST].cur_fsm_state = FSM_ENTRY_ACTION_ST;
-
+	l_fsm_cur_states = FSM_PACK_ST(APP_IO_JOB_CHECK_MST, FSM_ENTRY_ACTION_ST);
 	l_job_wr_index = 0;
 	l_job_rd_index = 0;
 	l_job_count = 0;
@@ -99,21 +87,7 @@ void app_io_init(void)
 
 void app_io_time_task(void)
 {
-	uint8_t fl_row;
-	uint8_t fl_column;
-
-	for (fl_column = 0; fl_column < (uint8_t)MAX_APP_IO_MAIN_ST; fl_column++)
-	{
-		for (fl_row = (uint8_t)app_io_runtime_str[fl_column].cur_fsm_state; fl_row < (uint8_t)MAX_FSM_CHILD_ST; fl_row++)
-		{
-			if (NULL != app_io_fsm_bundle[0].app_io_func[fl_row][fl_column])
-			{
-				app_io_runtime_str[fl_column].cur_fsm_state =
-				            app_io_fsm_bundle[0].app_io_func[fl_row][fl_column](fl_column);
-				fl_row = FSM_LAST_ROW;
-			}
-		}
-	}
+	l_fsm_cur_states = app_io_fsm_bundle[0].app_io_func[FSM_GET_SUB_ST(l_fsm_cur_states)][FSM_GET_MAIN_ST(l_fsm_cur_states)]();
 }
 
 APP_IO_JOB_QUEUE_ST_EN app_io_job_queue(const APP_IO_JOB_ST *p_job)
@@ -154,13 +128,8 @@ uint8_t app_io_range_is_valid(APP_IO_SOURCE_EN p_source, uint16_t p_start, uint1
 }
 
 /******************************************************************************
-* Common transition rows
+* Helpers
 *******************************************************************************/
-static void app_activate_main_state(APP_IO_MAIN_ST_EN p_main_state, FSM_CHILD_ST_EN p_child_state)
-{
-	app_io_runtime_str[p_main_state].cur_fsm_state = p_child_state;
-}
-
 /* Row of the extract columns: relay/input rows first, then PWM rows; single before multiple */
 static FSM_CHILD_ST_EN app_get_extract_row(void)
 {
@@ -173,53 +142,14 @@ static FSM_CHILD_ST_EN app_get_extract_row(void)
 	return ((fl_multiple == TRUE) ? FSM_ACTION_PERFORM_3_ST : FSM_ACTION_PERFORM_2_ST);
 }
 
-static FSM_CHILD_ST_EN app_next_state_pass_fun(uint8_t p_main_state)
-{
-	switch ((APP_IO_MAIN_ST_EN)p_main_state)
-	{
-		case APP_IO_JOB_CHECK_MST:
-			app_activate_main_state((l_cur_job.request == APP_IO_OUTPUT_CONTROL_REQ) ?
-			        APP_IO_EXTRACT_CONTROL_OUTPUT_MST : APP_IO_EXTRACT_READ_INPUT_MST, app_get_extract_row());
-			break;
-		case APP_IO_EXTRACT_CONTROL_OUTPUT_MST:
-			app_activate_main_state((l_cur_job.source == APP_IO_SRC_RELAY) ?
-			        APP_IO_CONTROL_NORMAL_OUTPUT_MST : APP_IO_CONTROL_DIMMING_OUTPUT_MST, FSM_ENTRY_ACTION_ST);
-			break;
-		case APP_IO_EXTRACT_READ_INPUT_MST:
-			app_activate_main_state(((l_cur_job.source == APP_IO_SRC_RELAY) || (l_cur_job.source == APP_IO_SRC_INPUT)) ?
-			        APP_IO_READ_NORMAL_INPUT_MST : APP_IO_READ_DIMMING_INPUT_MST, FSM_ENTRY_ACTION_ST);
-			break;
-		case APP_IO_CONTROL_NORMAL_OUTPUT_MST:
-		case APP_IO_CONTROL_DIMMING_OUTPUT_MST:
-		case APP_IO_READ_NORMAL_INPUT_MST:
-		case APP_IO_READ_DIMMING_INPUT_MST:
-			app_activate_main_state(APP_IO_JOB_COMPLETE_MST, FSM_ENTRY_ACTION_ST);
-			break;
-		case APP_IO_JOB_COMPLETE_MST:
-		case APP_IO_ERROR_HANDLING_MST:
-		default:
-			app_activate_main_state(APP_IO_JOB_CHECK_MST, FSM_ENTRY_ACTION_ST);
-			break;
-	}
-	return (FSM_IDLE_ST);
-}
-
-static FSM_CHILD_ST_EN app_next_state_fail_fun(uint8_t p_main_state)
-{
-	(void)p_main_state;
-	app_activate_main_state(APP_IO_ERROR_HANDLING_MST, FSM_ENTRY_ACTION_ST);
-	return (FSM_IDLE_ST);
-}
-
 /******************************************************************************
 * APP JOB CHECK
 *******************************************************************************/
-static FSM_CHILD_ST_EN app_validate_job_fun(uint8_t p_main_state)
+static rtn_main_and_sub_ST app_validate_job_fun(void)
 {
-	(void)p_main_state;
 	if (l_job_count == 0U)
 	{
-		return (FSM_ENTRY_ACTION_ST);
+		return (FSM_PACK_ST(FSM_GET_MAIN_ST(l_fsm_cur_states), FSM_ENTRY_ACTION_ST));
 	}
 
 	l_cur_job = app_io_job_queue_str[l_job_rd_index];
@@ -235,35 +165,33 @@ static FSM_CHILD_ST_EN app_validate_job_fun(uint8_t p_main_state)
 	if (FALSE == app_io_range_is_valid(l_cur_job.source, l_cur_job.start_address, l_cur_job.quantity))
 	{
 		l_result.status = APP_IO_STATUS_ILLEGAL_ADDRESS;
-		return (FSM_NEXT_STATE_FAIL_ST);
+		return (FSM_PACK_ST(APP_IO_ERROR_HANDLING_MST, FSM_ENTRY_ACTION_ST));
 	}
-	return (FSM_ACTION_PERFORM_1_ST);
+	return (FSM_PACK_ST(FSM_GET_MAIN_ST(l_fsm_cur_states), FSM_ACTION_PERFORM_1_ST));
 }
 
-static FSM_CHILD_ST_EN app_output_control_req_fun(uint8_t p_main_state)
+static rtn_main_and_sub_ST app_output_control_req_fun(void)
 {
-	(void)p_main_state;
 	if (l_cur_job.request != APP_IO_OUTPUT_CONTROL_REQ)
 	{
-		return (FSM_ACTION_PERFORM_2_ST);
+		return (FSM_PACK_ST(FSM_GET_MAIN_ST(l_fsm_cur_states), FSM_ACTION_PERFORM_2_ST));
 	}
 	if ((l_cur_job.source != APP_IO_SRC_RELAY) && (l_cur_job.source != APP_IO_SRC_PWM_SETPOINT))
 	{
 		l_result.status = APP_IO_STATUS_FAILURE;
-		return (FSM_NEXT_STATE_FAIL_ST);
+		return (FSM_PACK_ST(APP_IO_ERROR_HANDLING_MST, FSM_ENTRY_ACTION_ST));
 	}
-	return (FSM_NEXT_STATE_PASS_ST);
+	return (FSM_PACK_ST(APP_IO_EXTRACT_CONTROL_OUTPUT_MST, app_get_extract_row()));
 }
 
-static FSM_CHILD_ST_EN app_input_read_req_fun(uint8_t p_main_state)
+static rtn_main_and_sub_ST app_input_read_req_fun(void)
 {
-	(void)p_main_state;
 	if (l_cur_job.request != APP_IO_INPUT_READ_REQ)
 	{
 		l_result.status = APP_IO_STATUS_FAILURE;
-		return (FSM_NEXT_STATE_FAIL_ST);
+		return (FSM_PACK_ST(APP_IO_ERROR_HANDLING_MST, FSM_ENTRY_ACTION_ST));
 	}
-	return (FSM_NEXT_STATE_PASS_ST);
+	return (FSM_PACK_ST(APP_IO_EXTRACT_READ_INPUT_MST, app_get_extract_row()));
 }
 
 /******************************************************************************
@@ -299,45 +227,45 @@ static uint8_t app_extract_pwm(uint8_t p_index)
 	return (TRUE);
 }
 
-static FSM_CHILD_ST_EN app_control_single_relay_fun(uint8_t p_main_state)
+static rtn_main_and_sub_ST app_control_single_relay_fun(void)
 {
-	(void)p_main_state;
 	app_extract_relay(0);
-	return (FSM_NEXT_STATE_PASS_ST);
+	return (FSM_PACK_ST(APP_IO_CONTROL_NORMAL_OUTPUT_MST, FSM_ENTRY_ACTION_ST));
 }
 
-static FSM_CHILD_ST_EN app_control_multi_relay_fun(uint8_t p_main_state)
+static rtn_main_and_sub_ST app_control_multi_relay_fun(void)
 {
 	uint8_t i;
 
-	(void)p_main_state;
 	for (i = 0; i < l_cur_job.quantity; i++)
 	{
 		app_extract_relay(i);
 	}
-	return (FSM_NEXT_STATE_PASS_ST);
+	return (FSM_PACK_ST(APP_IO_CONTROL_NORMAL_OUTPUT_MST, FSM_ENTRY_ACTION_ST));
 }
 
-static FSM_CHILD_ST_EN app_control_single_pwm_fun(uint8_t p_main_state)
+static rtn_main_and_sub_ST app_control_single_pwm_fun(void)
 {
-	(void)p_main_state;
-	return ((app_extract_pwm(0) == TRUE) ? FSM_NEXT_STATE_PASS_ST : FSM_NEXT_STATE_FAIL_ST);
+	if (app_extract_pwm(0) == FALSE)
+	{
+		return (FSM_PACK_ST(APP_IO_ERROR_HANDLING_MST, FSM_ENTRY_ACTION_ST));
+	}
+	return (FSM_PACK_ST(APP_IO_CONTROL_DIMMING_OUTPUT_MST, FSM_ENTRY_ACTION_ST));
 }
 
 /* All values are checked before any output moves, so a bad value changes nothing */
-static FSM_CHILD_ST_EN app_control_multi_pwm_fun(uint8_t p_main_state)
+static rtn_main_and_sub_ST app_control_multi_pwm_fun(void)
 {
 	uint8_t i;
 
-	(void)p_main_state;
 	for (i = 0; i < l_cur_job.quantity; i++)
 	{
 		if (app_extract_pwm(i) == FALSE)
 		{
-			return (FSM_NEXT_STATE_FAIL_ST);
+			return (FSM_PACK_ST(APP_IO_ERROR_HANDLING_MST, FSM_ENTRY_ACTION_ST));
 		}
 	}
-	return (FSM_NEXT_STATE_PASS_ST);
+	return (FSM_PACK_ST(APP_IO_CONTROL_DIMMING_OUTPUT_MST, FSM_ENTRY_ACTION_ST));
 }
 
 /******************************************************************************
@@ -349,42 +277,37 @@ static void app_extract_read_range(uint8_t p_num_of_channel)
 	l_num_of_channel = p_num_of_channel;
 }
 
-static FSM_CHILD_ST_EN app_single_input_read_fun(uint8_t p_main_state)
+static rtn_main_and_sub_ST app_single_input_read_fun(void)
 {
-	(void)p_main_state;
 	app_extract_read_range(1);
-	return (FSM_NEXT_STATE_PASS_ST);
+	return (FSM_PACK_ST(APP_IO_READ_NORMAL_INPUT_MST, FSM_ENTRY_ACTION_ST));
 }
 
-static FSM_CHILD_ST_EN app_multi_input_read_fun(uint8_t p_main_state)
+static rtn_main_and_sub_ST app_multi_input_read_fun(void)
 {
-	(void)p_main_state;
 	app_extract_read_range((uint8_t)l_cur_job.quantity);
-	return (FSM_NEXT_STATE_PASS_ST);
+	return (FSM_PACK_ST(APP_IO_READ_NORMAL_INPUT_MST, FSM_ENTRY_ACTION_ST));
 }
 
-static FSM_CHILD_ST_EN app_single_pwm_read_fun(uint8_t p_main_state)
+static rtn_main_and_sub_ST app_single_pwm_read_fun(void)
 {
-	(void)p_main_state;
 	app_extract_read_range(1);
-	return (FSM_NEXT_STATE_PASS_ST);
+	return (FSM_PACK_ST(APP_IO_READ_DIMMING_INPUT_MST, FSM_ENTRY_ACTION_ST));
 }
 
-static FSM_CHILD_ST_EN app_multi_pwm_read_fun(uint8_t p_main_state)
+static rtn_main_and_sub_ST app_multi_pwm_read_fun(void)
 {
-	(void)p_main_state;
 	app_extract_read_range((uint8_t)l_cur_job.quantity);
-	return (FSM_NEXT_STATE_PASS_ST);
+	return (FSM_PACK_ST(APP_IO_READ_DIMMING_INPUT_MST, FSM_ENTRY_ACTION_ST));
 }
 
 /******************************************************************************
 * CONTROL NORMAL OUTPUT
 *******************************************************************************/
-static FSM_CHILD_ST_EN app_gpio_set_fun(uint8_t p_main_state)
+static rtn_main_and_sub_ST app_gpio_set_fun(void)
 {
 	uint8_t i;
 
-	(void)p_main_state;
 	for (i = 0; i < BOARD_NUM_OF_RELAY; i++)
 	{
 		if ((l_set_mask & (1UL << i)) != 0U)
@@ -392,14 +315,13 @@ static FSM_CHILD_ST_EN app_gpio_set_fun(uint8_t p_main_state)
 			board_relay_set(i);
 		}
 	}
-	return (FSM_ACTION_PERFORM_1_ST);
+	return (FSM_PACK_ST(FSM_GET_MAIN_ST(l_fsm_cur_states), FSM_ACTION_PERFORM_1_ST));
 }
 
-static FSM_CHILD_ST_EN app_gpio_clear_fun(uint8_t p_main_state)
+static rtn_main_and_sub_ST app_gpio_clear_fun(void)
 {
 	uint8_t i;
 
-	(void)p_main_state;
 	for (i = 0; i < BOARD_NUM_OF_RELAY; i++)
 	{
 		if ((l_clear_mask & (1UL << i)) != 0U)
@@ -407,17 +329,16 @@ static FSM_CHILD_ST_EN app_gpio_clear_fun(uint8_t p_main_state)
 			board_relay_clear(i);
 		}
 	}
-	return (FSM_NEXT_STATE_PASS_ST);
+	return (FSM_PACK_ST(APP_IO_JOB_COMPLETE_MST, FSM_ENTRY_ACTION_ST));
 }
 
 /******************************************************************************
 * CONTROL DIMMING OUTPUT
 *******************************************************************************/
-static FSM_CHILD_ST_EN app_pwm_set_fun(uint8_t p_main_state)
+static rtn_main_and_sub_ST app_pwm_set_fun(void)
 {
 	uint8_t i;
 
-	(void)p_main_state;
 	for (i = 0; i < BOARD_NUM_OF_PWM; i++)
 	{
 		if ((l_set_mask & (1UL << i)) != 0U)
@@ -426,14 +347,13 @@ static FSM_CHILD_ST_EN app_pwm_set_fun(uint8_t p_main_state)
 			board_pwm_set(i, l_pwm_setpoint[i]);
 		}
 	}
-	return (FSM_ACTION_PERFORM_1_ST);
+	return (FSM_PACK_ST(FSM_GET_MAIN_ST(l_fsm_cur_states), FSM_ACTION_PERFORM_1_ST));
 }
 
-static FSM_CHILD_ST_EN app_pwm_clear_fun(uint8_t p_main_state)
+static rtn_main_and_sub_ST app_pwm_clear_fun(void)
 {
 	uint8_t i;
 
-	(void)p_main_state;
 	for (i = 0; i < BOARD_NUM_OF_PWM; i++)
 	{
 		if ((l_clear_mask & (1UL << i)) != 0U)
@@ -442,18 +362,17 @@ static FSM_CHILD_ST_EN app_pwm_clear_fun(uint8_t p_main_state)
 			board_pwm_set(i, 0);
 		}
 	}
-	return (FSM_NEXT_STATE_PASS_ST);
+	return (FSM_PACK_ST(APP_IO_JOB_COMPLETE_MST, FSM_ENTRY_ACTION_ST));
 }
 
 /******************************************************************************
 * READ NORMAL INPUT / READ DIMMING INPUT
 *******************************************************************************/
-static FSM_CHILD_ST_EN app_gpio_status_read_fun(uint8_t p_main_state)
+static rtn_main_and_sub_ST app_gpio_status_read_fun(void)
 {
 	uint8_t i;
 	uint8_t fl_level;
 
-	(void)p_main_state;
 	for (i = 0; i < l_num_of_channel; i++)
 	{
 		fl_level = (l_cur_job.source == APP_IO_SRC_RELAY) ? board_relay_read((uint8_t)(l_first_channel + i)) :
@@ -463,49 +382,45 @@ static FSM_CHILD_ST_EN app_gpio_status_read_fun(uint8_t p_main_state)
 			l_result.bit_data |= (1UL << i);
 		}
 	}
-	return (FSM_NEXT_STATE_PASS_ST);
+	return (FSM_PACK_ST(APP_IO_JOB_COMPLETE_MST, FSM_ENTRY_ACTION_ST));
 }
 
-static FSM_CHILD_ST_EN app_pwm_status_read_fun(uint8_t p_main_state)
+static rtn_main_and_sub_ST app_pwm_status_read_fun(void)
 {
 	uint8_t i;
 
-	(void)p_main_state;
 	for (i = 0; i < l_num_of_channel; i++)
 	{
 		l_result.reg_data[i] = (l_cur_job.source == APP_IO_SRC_PWM_SETPOINT) ? l_pwm_setpoint[l_first_channel + i] :
 		                                                board_pwm_read((uint8_t)(l_first_channel + i));
 	}
-	return (FSM_NEXT_STATE_PASS_ST);
+	return (FSM_PACK_ST(APP_IO_JOB_COMPLETE_MST, FSM_ENTRY_ACTION_ST));
 }
 
 /******************************************************************************
 * JOB COMPLETE ACTION / ERROR HANDLING
 *******************************************************************************/
-static FSM_CHILD_ST_EN app_callback_notify_fun(uint8_t p_main_state)
+static rtn_main_and_sub_ST app_callback_notify_fun(void)
 {
-	(void)p_main_state;
 	if (NULL != l_cur_job.callback)
 	{
 		l_cur_job.callback(&l_result);
 	}
-	return (FSM_ACTION_PERFORM_1_ST);
+	return (FSM_PACK_ST(FSM_GET_MAIN_ST(l_fsm_cur_states), FSM_ACTION_PERFORM_1_ST));
 }
 
-static FSM_CHILD_ST_EN app_clear_current_job_fun(uint8_t p_main_state)
+static rtn_main_and_sub_ST app_clear_current_job_fun(void)
 {
-	(void)p_main_state;
 	memset(&l_cur_job, 0, sizeof(l_cur_job));
-	return (FSM_NEXT_STATE_PASS_ST);
+	return (FSM_PACK_ST(APP_IO_JOB_CHECK_MST, FSM_ENTRY_ACTION_ST));
 }
 
-static FSM_CHILD_ST_EN app_discard_job_fun(uint8_t p_main_state)
+static rtn_main_and_sub_ST app_discard_job_fun(void)
 {
-	(void)p_main_state;
 	if (NULL != l_cur_job.callback)
 	{
 		l_cur_job.callback(&l_result);
 	}
 	memset(&l_cur_job, 0, sizeof(l_cur_job));
-	return (FSM_NEXT_STATE_PASS_ST);
+	return (FSM_PACK_ST(APP_IO_JOB_CHECK_MST, FSM_ENTRY_ACTION_ST));
 }
