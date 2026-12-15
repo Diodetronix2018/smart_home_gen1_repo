@@ -7,7 +7,7 @@
 #include <stdint.h>
 
 /* Must match the number of entries in the board_pins.h maps (checked at compile time) */
-#define BOARD_NUM_OF_RELAY     4U
+#define BOARD_NUM_OF_RELAY     3U
 #define BOARD_NUM_OF_INPUT     4U
 #define BOARD_NUM_OF_PWM       4U
 

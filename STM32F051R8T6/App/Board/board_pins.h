@@ -3,7 +3,7 @@
  *
  * Pin assignment for Modbus, relays, digital inputs and PWM outputs.
  * Check every pin against the schematic before connecting loads.
- * Already used elsewhere: PA9/PA10 (USART1, Modbus), PA15 (LED1), PC11 (LED2), PA13/PA14 (SWD).
+ * Already used elsewhere: PA9/PA10 (USART1, Modbus), PA13/PA14 (SWD).
  */
 #ifndef BOARD_PINS_H_
 #define BOARD_PINS_H_
@@ -20,10 +20,9 @@
 /* Relay outputs, high = ON. Coil address 0 is the first entry. */
 #define BOARD_RELAY_PIN_MAP \
 { \
-	{GPIOB, GPIO_PIN_12}, \
-	{GPIOB, GPIO_PIN_13}, \
-	{GPIOB, GPIO_PIN_14}, \
-	{GPIOB, GPIO_PIN_15}, \
+	{GPIOC, GPIO_PIN_12}, /* relay 1, coil 0 */ \
+	{GPIOC, GPIO_PIN_11}, /* relay 2, coil 1 */ \
+	{GPIOC, GPIO_PIN_4},  /* relay 3, coil 2 */ \
 }
 
 /* Digital inputs, high = 1. Discrete input address 0 is the first entry. */
@@ -39,10 +38,10 @@
 /* Dimming outputs: TIM3 CH1..CH4. Register address 0 is CH1. */
 #define BOARD_PWM_PIN_MAP \
 { \
-	{GPIOA, GPIO_PIN_6}, \
-	{GPIOA, GPIO_PIN_7}, \
-	{GPIOB, GPIO_PIN_0}, \
-	{GPIOB, GPIO_PIN_1}, \
+	{GPIOA, GPIO_PIN_6}, /* PWM Fan 1, TIM3 CH1, register 0 */ \
+	{GPIOA, GPIO_PIN_7}, /* PWM Fan 2, TIM3 CH2, register 1 */ \
+	{GPIOB, GPIO_PIN_0}, /* TIM3 CH3, register 2 */ \
+	{GPIOB, GPIO_PIN_1}, /* TIM3 CH4, register 3 */ \
 }
 
 #endif /* BOARD_PINS_H_ */

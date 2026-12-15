@@ -53,16 +53,20 @@ extern "C" {
 void Error_Handler(void);
 
 /* USER CODE BEGIN EFP */
-void Task_LED1_4ms(void);
-void Task_LED2_50ms(void);
 
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
-#define LED1_Pin GPIO_PIN_15
-#define LED1_GPIO_Port GPIOA
-#define LED2_Pin GPIO_PIN_11
-#define LED2_GPIO_Port GPIOC
+#define PWM_FAN_1_Pin GPIO_PIN_6
+#define PWM_FAN_1_GPIO_Port GPIOA
+#define PWM_FAN_2_Pin GPIO_PIN_7
+#define PWM_FAN_2_GPIO_Port GPIOA
+#define RELAY3_Pin GPIO_PIN_4
+#define RELAY3_GPIO_Port GPIOC
+#define RELAY2_Pin GPIO_PIN_11
+#define RELAY2_GPIO_Port GPIOC
+#define RELAY1_Pin GPIO_PIN_12
+#define RELAY1_GPIO_Port GPIOC
 
 /* USER CODE BEGIN Private defines */
 

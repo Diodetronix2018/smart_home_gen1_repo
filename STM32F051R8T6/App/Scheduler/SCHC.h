@@ -36,11 +36,8 @@ modbus_time_task();\
 app_io_time_task();
 
 #define API_04ms_TASKS() \
-Task_LED1_4ms();
 
 #define API_50ms_TASKS() \
-Task_LED2_50ms();
-
 /* Modbus timeouts are counted in modbus_time_task() periods */
 _Static_assert(MODBUS_TASK_MS == 2, "modbus_time_task runs in API_02ms_TASKS");
 
