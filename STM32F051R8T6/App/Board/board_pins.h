@@ -29,10 +29,13 @@
 #define BOARD_INPUT_PULL           GPIO_PULLDOWN
 #define BOARD_INPUT_PIN_MAP \
 { \
-	{GPIOC, GPIO_PIN_0}, \
-	{GPIOC, GPIO_PIN_1}, \
-	{GPIOC, GPIO_PIN_2}, \
-	{GPIOC, GPIO_PIN_3}, \
+	{GPIOB, GPIO_PIN_9},  /* switch 1, discrete input 0 */ \
+	{GPIOB, GPIO_PIN_7},  /* switch 2, discrete input 1 */ \
+	{GPIOB, GPIO_PIN_6},  /* switch 3, discrete input 2 */ \
+	{GPIOB, GPIO_PIN_5},  /* switch 4, discrete input 3 */ \
+	{GPIOB, GPIO_PIN_4},  /* switch 5, discrete input 4 */ \
+	{GPIOB, GPIO_PIN_3},  /* switch 6, discrete input 5 */ \
+	{GPIOA, GPIO_PIN_15}, /* switch 7, discrete input 6 */ \
 }
 
 /* Dimming outputs: TIM3 CH1..CH4. Register address 0 is CH1. */

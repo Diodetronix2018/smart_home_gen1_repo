@@ -63,10 +63,24 @@ void Error_Handler(void);
 #define PWM_FAN_2_GPIO_Port GPIOA
 #define RELAY3_Pin GPIO_PIN_4
 #define RELAY3_GPIO_Port GPIOC
+#define SWITCH7_Pin GPIO_PIN_15
+#define SWITCH7_GPIO_Port GPIOA
 #define RELAY2_Pin GPIO_PIN_11
 #define RELAY2_GPIO_Port GPIOC
 #define RELAY1_Pin GPIO_PIN_12
 #define RELAY1_GPIO_Port GPIOC
+#define SWITCH6_Pin GPIO_PIN_3
+#define SWITCH6_GPIO_Port GPIOB
+#define SWITCH5_Pin GPIO_PIN_4
+#define SWITCH5_GPIO_Port GPIOB
+#define SWITCH4_Pin GPIO_PIN_5
+#define SWITCH4_GPIO_Port GPIOB
+#define SWITCH3_Pin GPIO_PIN_6
+#define SWITCH3_GPIO_Port GPIOB
+#define SWITCH2_Pin GPIO_PIN_7
+#define SWITCH2_GPIO_Port GPIOB
+#define SWITCH1_Pin GPIO_PIN_9
+#define SWITCH1_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 

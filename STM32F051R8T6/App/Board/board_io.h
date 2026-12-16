@@ -8,7 +8,7 @@
 
 /* Must match the number of entries in the board_pins.h maps (checked at compile time) */
 #define BOARD_NUM_OF_RELAY     3U
-#define BOARD_NUM_OF_INPUT     4U
+#define BOARD_NUM_OF_INPUT     7U
 #define BOARD_NUM_OF_PWM       4U
 
 #define BOARD_PWM_DUTY_MAX     100U   /* percent */
