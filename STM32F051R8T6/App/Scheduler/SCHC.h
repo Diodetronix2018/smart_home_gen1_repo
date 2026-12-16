@@ -15,6 +15,7 @@
 #define INTERVAL_02MS       (2/SCH_TIMER_TICK_MS)
 #define INTERVAL_04MS       (4/SCH_TIMER_TICK_MS)
 #define INTERVAL_50MS       (50/SCH_TIMER_TICK_MS)
+#define INTERVAL_100MS      (100/SCH_TIMER_TICK_MS)
 
 typedef struct
 {
@@ -27,6 +28,7 @@ void SCH_RR_Tasks(void);
 void SCH_02ms_Tasks(void);
 void SCH_04ms_Tasks(void);
 void SCH_50ms_Tasks(void);
+void SCH_100ms_Tasks(void);
 
 #define API_RR_TASKS() \
 modbus_frame_gap_task();
@@ -38,6 +40,11 @@ app_io_time_task();
 #define API_04ms_TASKS() \
 
 #define API_50ms_TASKS() \
+
+/* IWDG fed every 100 ms; timeout ~250 ms (prescaler 8, reload 1250 -> 200-333 ms with LSI tolerance) */
+#define API_100ms_TASKS() \
+HAL_IWDG_Refresh(&hiwdg);
+
 /* Modbus timeouts are counted in modbus_time_task() periods */
 _Static_assert(MODBUS_TASK_MS == 2, "modbus_time_task runs in API_02ms_TASKS");
 

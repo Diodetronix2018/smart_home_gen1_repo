@@ -7,6 +7,7 @@ static TaskType Tasks[ ] =
 	{ INTERVAL_02MS, 0,  SCH_02ms_Tasks},
 	{ INTERVAL_04MS, 0,  SCH_04ms_Tasks},
 	{ INTERVAL_50MS, 0,  SCH_50ms_Tasks},
+	{ INTERVAL_100MS,0,  SCH_100ms_Tasks},
 };
 
 #define NUM_OF_TASKS   (sizeof(Tasks)/sizeof(*Tasks))
@@ -58,4 +59,9 @@ void SCH_04ms_Tasks(void)
 void SCH_50ms_Tasks(void)
 {
 	API_50ms_TASKS()
+}
+
+void SCH_100ms_Tasks(void)
+{
+	API_100ms_TASKS()
 }
